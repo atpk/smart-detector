@@ -8,8 +8,8 @@ ultralytics>=8.2.0          # YOLOv8n-pose (auto-downloads model on first run)
 # Mac: use opencv-python (full build with GUI support)
 # Pi : use opencv-python-headless (lighter, no Qt dependency)
 # Uncomment the right one for your platform:
-opencv-python>=4.9.0         # Mac / desktop with display
-# opencv-python-headless>=4.9.0  # Raspberry Pi
+# opencv-python>=4.9.0         # Mac / desktop with display
+opencv-python-headless>=4.9.0  # Raspberry Pi
 
 # ── Signal processing (filtering, FFT, peaks) ─
 scipy>=1.11.0

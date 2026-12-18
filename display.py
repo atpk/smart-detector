@@ -58,7 +58,17 @@ class Display:
         # Initialize Pygame window
         pygame.init()
         pygame.display.set_caption(config.WINDOW_NAME)
-        self.screen = pygame.display.set_mode((_CANVAS_W, _CANVAS_H))
+        pygame.mouse.set_visible(False)
+
+        if getattr(config, "FULLSCREEN", False):
+            # (0, 0) + FULLSCREEN tells SDL to use the current display's
+            # native resolution, bypassing the window manager entirely —
+            # this is what avoids the stale/blurred edge left behind when
+            # the windowed mode is manually maximized instead.
+            self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        else:
+            self.screen = pygame.display.set_mode((_CANVAS_W, _CANVAS_H))
+        self._screen_w, self._screen_h = self.screen.get_size()
 
     # ── Public ────────────────────────────────────────────────────────────
 
@@ -93,7 +103,20 @@ class Display:
         rgb_canvas = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB)
         # Pygame expects (Width, Height, Channels), so swap axes
         surface = pygame.surfarray.make_surface(np.swapaxes(rgb_canvas, 0, 1))
-        self.screen.blit(surface, (0, 0))
+
+        if (self._screen_w, self._screen_h) == (_CANVAS_W, _CANVAS_H):
+            self.screen.blit(surface, (0, 0))
+        else:
+            # Scale the fixed-size canvas up to the real screen resolution,
+            # preserving aspect ratio, and fill the whole screen every frame
+            # (letterbox bars included) so no stale pixels are ever left over.
+            scale = min(self._screen_w / _CANVAS_W, self._screen_h / _CANVAS_H)
+            draw_w, draw_h = int(_CANVAS_W * scale), int(_CANVAS_H * scale)
+            surface = pygame.transform.smoothscale(surface, (draw_w, draw_h))
+            ox, oy = (self._screen_w - draw_w) // 2, (self._screen_h - draw_h) // 2
+            self.screen.fill((_C_DARK[2], _C_DARK[1], _C_DARK[0]))
+            self.screen.blit(surface, (ox, oy))
+
         pygame.display.update()
 
     def wait_key(self, ms: int = 1) -> int:

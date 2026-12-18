@@ -157,7 +157,7 @@ class VideoSource:
         from picamera2 import Picamera2
         self._picam2 = Picamera2()
         cam_cfg = self._picam2.create_preview_configuration(
-            main={"format": "BGR888", "size": (640, 480)},
+            main={"format": "RGB888", "size": (640, 480)},
             controls={"FrameRate": 30},
         )
         self._picam2.configure(cam_cfg)

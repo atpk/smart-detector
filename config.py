@@ -11,7 +11,7 @@ PLAYBACK_FPS      = 30
 
 # Set True on Raspberry Pi with Camera Module (uses libcamera via picamera2).
 # Leave False on Mac / USB webcams (uses OpenCV VideoCapture / V4L2).
-USE_PICAMERA2     = False
+USE_PICAMERA2     = True
 
 # Force fixed exposure & white balance for accurate rPPG
 # (Auto-exposure flicker is the #1 cause of bad vitals readings)
@@ -78,6 +78,10 @@ VITALS_UPDATE_INTERVAL_SEC = 5
 
 # ── Display ───────────────────────────────────────────
 WINDOW_NAME   = "Health Monitor — Fall + Vitals"
+# True on the Pi kiosk display (borderless, native resolution — avoids the
+# stale/blurred edge left behind by manually maximizing a windowed surface).
+# Leave False on Mac / dev machines for a normal resizable-free window.
+FULLSCREEN    = True
 SHOW_SKELETON = True
 SHOW_BBOX     = True
 FONT_SCALE    = 0.60
